@@ -382,7 +382,7 @@ PilihanAkhirGame UI::tampilkanGameOver(int skorAkhir, int levelTercapai) const {
             attroff(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
 
             attron(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
-            mvprintw(22, 21, "   MENU UTAMA");
+            mvprintw(22, 21, "   MAIN MENU");
             attroff(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
         } else {
             attron(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
