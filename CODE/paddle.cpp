@@ -1,32 +1,51 @@
-#ifndef PADDLE_H
-#define PADDLE_H
+#include <ncurses/curses.h>
+#include "head/UI.h"
+#include "head/paddle.h"
 
-const int LEBAR_PADDLE_EASY   = 13;
-const int LEBAR_PADDLE_NORMAL = 11;
-const int LEBAR_PADDLE_HARD   = 9;
-const int BARIS_PADDLE        = 27;  
+Paddle::Paddle() {
+    posisiBarisPaddle = BARIS_PADDLE;
+    lebarPaddle = LEBAR_PADDLE_NORMAL;   
+    reset();
+}
 
-class Paddle {
-private:
-    int posisiKolomPaddle;       
-    int posisiBarisPaddle;       
-    int lebarPaddle;    
-    int batasKananPaddle() const;  
+void Paddle::aturLebarAwal(int difficulty) {
+    switch (difficulty) {
+        case EASY:   lebarPaddle = LEBAR_PADDLE_EASY;   break;
+        case HARD:   lebarPaddle = LEBAR_PADDLE_HARD;   break;
+        default:     lebarPaddle = LEBAR_PADDLE_NORMAL; break;
+    }
+    reset();                             
+}
 
-public:
-    Paddle();
+int Paddle::batasKananPaddle() const {
+    return LEBAR_LAYAR - 1 - lebarPaddle;
+}
 
-    void aturLebarAwal(int difficulty);   
+void Paddle::reset() {
+    posisiKolomPaddle = (LEBAR_LAYAR - lebarPaddle) / 2;  
+} 
 
-    void reset();                        
-    void gerakKiri();
-    void gerakKanan();
+void Paddle::gerakKiri() {
+    posisiKolomPaddle -= 2;
+    if (posisiKolomPaddle < BATAS_KIRI_ARENA) posisiKolomPaddle = BATAS_KIRI_ARENA;
+}
 
-    void tampilkan() const;
+void Paddle::gerakKanan() {
+    posisiKolomPaddle += 2;
+    if (posisiKolomPaddle > batasKananPaddle()) posisiKolomPaddle = batasKananPaddle();
+}
 
-    int ambilPosisiHorizontal() const;
-    int ambilPosisiVertikal() const;
-    int ambilLebar() const;
-};
+void Paddle::tampilkan() const {
+    attron(COLOR_PAIR(TEKS_CYAN) | A_BOLD);
+    mvhline(posisiBarisPaddle, posisiKolomPaddle, '=', lebarPaddle);
+    attroff(COLOR_PAIR(TEKS_CYAN) | A_BOLD);
+}
 
-#endif
+int Paddle::ambilPosisiHorizontal() const { 
+    return posisiKolomPaddle; }
+
+int Paddle::ambilPosisiVertikal() const { 
+    return posisiBarisPaddle; }
+
+int Paddle::ambilLebar() const { 
+    return lebarPaddle; }
