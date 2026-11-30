@@ -65,7 +65,7 @@ void UI::tampilkanBingkai(int kiriX, int atasY, int lebarBingkai, int tinggiBing
     int kananX = kiriX + lebarBingkai - 1;
     int bawahY = atasY + tinggiBingkai - 1;
 
-    // Menampilkan4 sudut
+    // Menampilkan 4 sudut
     mvaddch(atasY,  kiriX,  ACS_ULCORNER);
     mvaddch(atasY,  kananX, ACS_URCORNER);
     mvaddch(bawahY, kiriX,  ACS_LLCORNER);
@@ -84,6 +84,7 @@ void UI::tampilkanBingkai(int kiriX, int atasY, int lebarBingkai, int tinggiBing
     }
 }
 
+// Menampilkan Lurus Horizontal dari kiri ke kanan, di baris tertentu
 void UI::tampilkanGarisPemisah(int barisY) const {
     mvaddch(barisY, 0, ACS_LTEE);
     for (int kolomX = 1; kolomX < LEBAR_LAYAR - 1; ++kolomX) {
@@ -92,8 +93,9 @@ void UI::tampilkanGarisPemisah(int barisY) const {
     mvaddch(barisY, LEBAR_LAYAR - 1, ACS_RTEE);
 }
 
+// Menampilkan HUD (Score, Lives, Level) di atas arena
 void UI::tampilkanHUD(int skor, int nyawa, int level, int totalLevel) const {
-    attron(COLOR_PAIR(BRICK_PUTIH) | A_BOLD);
+    attron(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
     mvprintw(2, 4,  "SCORE:%05d", skor);
     mvprintw(2, 26, "LIVES:%d", nyawa);
     mvprintw(2, 46, "LVL:%d/%d", level, totalLevel);
@@ -102,15 +104,15 @@ void UI::tampilkanHUD(int skor, int nyawa, int level, int totalLevel) const {
     tampilkanGarisPemisah(4);
 }
 
-
-void UI::tampilkanMap(const int peta[BARIS_MAP][KOLOM_MAP]) const {
-    for (int baris = 0; baris < BARIS_MAP; ++baris) {
-        for (int kolom = 0; kolom < KOLOM_MAP; ++kolom) {
-            int warnaBrick = peta[baris][kolom];
+// Menampilkan susunan brick di arena
+void UI::tampilkanSusunanBrick(const int susunanBrick[BARIS_BRICK][KOLOM_BRICK]) const {
+    for (int baris = 0; baris < BARIS_BRICK; ++baris) {
+        for (int kolom = 0; kolom < KOLOM_BRICK; ++kolom) {
+            int warnaBrick = susunanBrick[baris][kolom];
             if (warnaBrick <= 0) continue;
 
-            int layarX = MAP_START_X + kolom * LEBAR_BRICK;
-            int layarY = MAP_START_Y + baris;
+            int layarX = SUSUNAN_MULAI_X + kolom * LEBAR_BRICK;
+            int layarY = SUSUNAN_MULAI_Y + baris;
 
             attron(COLOR_PAIR(warnaBrick) | A_BOLD);
             mvprintw(layarY, layarX, "[==]");
@@ -119,14 +121,15 @@ void UI::tampilkanMap(const int peta[BARIS_MAP][KOLOM_MAP]) const {
     }
 }
 
-void UI::tampilkanArena(int skor, int nyawa, int level, int totalLevel,
-                           const int peta[BARIS_MAP][KOLOM_MAP]) const {
+// Menampilkan arena permainan: bingkai, HUD, dan susunan brick
+void UI::tampilkanArenaPermainan(int skor, int nyawa, int level, int totalLevel,
+                           const int susunanBrick[BARIS_BRICK][KOLOM_BRICK]) const {
     tampilkanBingkai(0, 0, LEBAR_LAYAR, TINGGI_LAYAR);
     tampilkanHUD(skor, nyawa, level, totalLevel);   
-    tampilkanMap(peta);
+    tampilkanSusunanBrick(susunanBrick);
 }
 
-// 1. UI Menu Utama
+// Menampilkan UI Menu Utama
 PilihanMenuUtama UI::tampilkanMenuUtama() const {
     siapkanModeMenu();
 
@@ -136,7 +139,7 @@ PilihanMenuUtama UI::tampilkanMenuUtama() const {
         "EXIT"
     };
     const int jumlahMenu = 3;
-    int menuTerpilih = 0;
+    int menuTerpilih = 1;
 
     while (true) {
         erase();
@@ -144,33 +147,35 @@ PilihanMenuUtama UI::tampilkanMenuUtama() const {
 
         // Judul "CORTIS"
         attron(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
-        mvprintw(3, 10, " #####   ####  #####  ######  ##  ##### ");
-        mvprintw(4, 10, "##      ##  ## ##  ##   ##    ## ##     ");
-        mvprintw(5, 10, "##      ##  ## #####    ##    ##  ####  ");
-        mvprintw(6, 10, "##      ##  ## ##  ##   ##    ##     ## ");
-        mvprintw(7, 10, " #####   ####  ##  ##   ##    ## #####  ");
+        mvprintw(4, 10, " #####   ####  #####  ######  ##  ##### ");
+        mvprintw(5, 10, "##      ##  ## ##  ##   ##    ## ##     ");
+        mvprintw(6, 10, "##      ##  ## #####    ##    ##  ####  ");
+        mvprintw(7, 10, "##      ##  ## ##  ##   ##    ##     ## ");
+        mvprintw(8, 10, " #####   ####  ##  ##   ##    ## #####  ");
         attroff(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
 
         attron(COLOR_PAIR(TEKS_CYAN) | A_BOLD);
-        mvprintw(9, 21, "[ BRICK BREAKER ]");
+        mvprintw(10, 21, "[ BRICK BREAKER ]");
         attroff(COLOR_PAIR(TEKS_CYAN) | A_BOLD);
 
+        tampilkanBingkai(18, 13, 21, 9);
+
         // Daftar menu
-        for (int i = 0; i < jumlahMenu; ++i) {
-            int barisY = 14 + i * 2;
+        for (int i = 1; i <= jumlahMenu; ++i) {
+            int barisY = 15 + (i - 1) * 2;
             if (i == menuTerpilih) {
                 attron(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
-                mvprintw(barisY, 21, ">  %-12s", daftarMenu[i]);
+                mvprintw(barisY, 21, ">  %-12s", daftarMenu[i - 1]);
                 attroff(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
             } else {
                 attron(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
-                mvprintw(barisY, 24, "%-12s", daftarMenu[i]);
+                mvprintw(barisY, 24, "%-12s", daftarMenu[i - 1]);
                 attroff(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
             }
         }
 
         attron(A_DIM);
-        mvprintw(27, 11, "[ATAS/BAWAH] Pilih Menu   [ENTER] Konfirmasi");
+        mvprintw(27, 9, "[ATAS/BAWAH] Pilih Menu   [ENTER] Konfirmasi");
         attroff(A_DIM);
 
         refresh();
@@ -178,17 +183,17 @@ PilihanMenuUtama UI::tampilkanMenuUtama() const {
         int tombol = getch();
         if (tombol == KEY_UP || tombol == 'w' || tombol == 'W') {
             --menuTerpilih;
-            if (menuTerpilih < 0) menuTerpilih = jumlahMenu - 1;
+            if (menuTerpilih < 1) menuTerpilih = jumlahMenu;
         } else if (tombol == KEY_DOWN || tombol == 's' || tombol == 'S') {
             ++menuTerpilih;
-            if (menuTerpilih >= jumlahMenu) menuTerpilih = 0;
-        } else if (menuTerpilih == KEY_ENTER) {
+            if (menuTerpilih > jumlahMenu) menuTerpilih = 1;
+        } else if (tombol == KEY_ENTER || tombol == '\n' || tombol == '\r') {
             return static_cast<PilihanMenuUtama>(menuTerpilih);
         }
     }
 }
 
-// 2. UI Guidebook
+// Menampilkan UI Guidebook
 void UI::tampilkanGuidebook() const {
     siapkanModeMenu();
 
@@ -228,26 +233,130 @@ void UI::tampilkanGuidebook() const {
     attroff(COLOR_PAIR(TEKS_CYAN) | A_BOLD);
     mvprintw(18, 6, "Selesaikan %d level berurutan untuk menang!", JUMLAH_LEVEL);
 
-    // TODO nanti: daftar power-up dan debuff
-
     attron(A_DIM);
-    mvprintw(26, 15, "Tekan tombol apa saja untuk kembali...");
+    mvprintw(26, 11, "Tekan tombol apa saja untuk kembali...");
     attroff(A_DIM);
 
     refresh();
     getch();
 }
 
+// Menampilkan UI Menu Difficulty
+PilihanDifficulty UI::tampilkanMenuDifficulty() const {
+    siapkanModeMenu();
 
-// 3. UI Game Over
+    const char* daftarMenu[] = {
+        "EASY",
+        "NORMAL",
+        "HARD"
+    };
+
+    const int jumlahMenu = 3;
+    int menuTerpilih = 1;
+
+    while (true) {
+        erase();
+        tampilkanBingkai(0, 0, LEBAR_LAYAR, TINGGI_LAYAR);
+
+        attron(COLOR_PAIR(TEKS_CYAN) | A_BOLD);
+        mvprintw(3, 12, "PILIH DIFFICULTY / TINGKAT KESULITAN");
+        attroff(COLOR_PAIR(TEKS_CYAN) | A_BOLD);
+
+        // Daftar menu
+        for (int i = 1; i <= jumlahMenu; ++i) {
+            int barisY = 10 + (i - 1) * 2;
+            if (i == menuTerpilih) {
+                attron(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
+                mvprintw(barisY, 24, ">  %-12s", daftarMenu[i - 1]);
+                attroff(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
+            } else {
+                attron(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
+                mvprintw(barisY, 27, "%-12s", daftarMenu[i - 1]);
+                attroff(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
+            }
+        }
+
+        attron(A_DIM);
+        mvprintw(26, 9, "[ATAS/BAWAH] Pilih Menu   [ENTER] Konfirmasi");
+        attroff(A_DIM);
+
+        refresh();
+
+        int tombol = getch();
+        if (tombol == KEY_UP || tombol == 'w' || tombol == 'W') {
+            --menuTerpilih;
+            if (menuTerpilih < 1) menuTerpilih = jumlahMenu;
+        } else if (tombol == KEY_DOWN || tombol == 's' || tombol == 'S') {
+            ++menuTerpilih;
+            if (menuTerpilih > jumlahMenu) menuTerpilih = 1;
+        } else if (tombol == KEY_ENTER || tombol == '\n' || tombol == '\r') {
+            return static_cast<PilihanDifficulty>(menuTerpilih);
+        }
+    }
+}
+
+// Menampilkan UI Layar Transisi Level
+PilihanTransisiLevel UI::tampilkanLayarTransisiLevel() const {
+    siapkanModeMenu();
+
+    const char* daftarMenu[] = {
+        "NEXT LEVEL",
+        "RESTART LEVEL",
+        "MAIN MENU"
+    };
+    const int jumlahMenu = 3;
+    int menuTerpilih = 1;
+
+    while (true) {
+        erase();
+        tampilkanBingkai(0, 0, LEBAR_LAYAR, TINGGI_LAYAR);
+
+        attron(COLOR_PAIR(TEKS_CYAN) | A_BOLD);
+        mvprintw(3, 24, "LEVEL COMPLETE!");
+        attroff(COLOR_PAIR(TEKS_CYAN) | A_BOLD);
+
+        // Daftar menu
+        for (int i = 1; i <= jumlahMenu; ++i) {
+            int barisY = 10 + (i - 1) * 2;
+            if (i == menuTerpilih) {
+                attron(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
+                mvprintw(barisY, 24, ">  %-12s", daftarMenu[i - 1]);
+                attroff(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
+            } else {
+                attron(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
+                mvprintw(barisY, 27, "%-12s", daftarMenu[i - 1]);
+                attroff(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
+            }
+        }
+
+        attron(A_DIM);
+        mvprintw(26, 9, "[ATAS/BAWAH] Pilih Menu   [ENTER] Konfirmasi");
+        attroff(A_DIM);
+
+        refresh();
+
+        int tombol = getch();
+        if (tombol == KEY_UP || tombol == 'w' || tombol == 'W') {
+            --menuTerpilih;
+            if (menuTerpilih < 1) menuTerpilih = jumlahMenu;
+        } else if (tombol == KEY_DOWN || tombol == 's' || tombol == 'S') {
+            ++menuTerpilih;
+            if (menuTerpilih > jumlahMenu) menuTerpilih = 1;
+        } else if (tombol == KEY_ENTER || tombol == '\n' || tombol == '\r') {
+            return static_cast<PilihanTransisiLevel>(menuTerpilih);
+        }
+    }
+}
+
+// Menampilkan UI Game Over
 PilihanAkhirGame UI::tampilkanGameOver(int skorAkhir, int levelTercapai) const {
-    int menuTerpilih = 0;
+    int menuTerpilih = 1;
     const int xJudul = (LEBAR_LAYAR - 23) / 2;
 
     siapkanModeMenu();
 
     while (true) {
-        clear();
+        erase();
         tampilkanBingkai(0, 0, LEBAR_LAYAR, TINGGI_LAYAR);
 
         attron(COLOR_PAIR(TEKS_MERAH) | A_BOLD);
@@ -267,9 +376,9 @@ PilihanAkhirGame UI::tampilkanGameOver(int skorAkhir, int levelTercapai) const {
         mvprintw(15, 19, "Level Tercapai : %d / %d", levelTercapai, JUMLAH_LEVEL);
         mvprintw(17, 19, "Skor Akhir     : %d", skorAkhir);
 
-        if (menuTerpilih == AKHIR_MAIN_LAGI) {
+        if (menuTerpilih == TRY_AGAIN) {
             attron(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
-            mvprintw(20, 21, ">> MAIN LAGI <<");
+            mvprintw(20, 21, ">> TRY AGAIN <<");
             attroff(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
 
             attron(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
@@ -277,16 +386,16 @@ PilihanAkhirGame UI::tampilkanGameOver(int skorAkhir, int levelTercapai) const {
             attroff(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
         } else {
             attron(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
-            mvprintw(20, 21, "   MAIN LAGI");
+            mvprintw(20, 21, "   TRY AGAIN");
             attroff(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
 
             attron(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
-            mvprintw(22, 21, ">> MENU UTAMA <<");
+            mvprintw(22, 21, ">> MAIN MENU <<");
             attroff(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
         }
 
         attron(A_DIM);
-        mvprintw(26, 14, "[W/S / Panah] Pilih   [ENTER] Konfirmasi");
+        mvprintw(26, 11, "[W/S / Panah] Pilih   [ENTER] Konfirmasi");
         attroff(A_DIM);
 
         refresh();
@@ -294,16 +403,15 @@ PilihanAkhirGame UI::tampilkanGameOver(int skorAkhir, int levelTercapai) const {
         int tombol = getch();
         if (tombol == KEY_UP || tombol == 'w' || tombol == 'W' ||
             tombol == KEY_DOWN || tombol == 's' || tombol == 'S') {
-            menuTerpilih = 1 - menuTerpilih;
-        } else if (tombol == KEY_ENTER) {
+            menuTerpilih = 3 - menuTerpilih;
+        } else if (tombol == KEY_ENTER || tombol == '\n' || tombol == '\r') {
             return static_cast<PilihanAkhirGame>(menuTerpilih);
         }
     }
 }
 
-// 4. UI Victory
+// Menampilkan UI Victory
 PilihanAkhirGame UI::tampilkanVictory(int skorAkhir) const {
-    int menuTerpilih = 0;
     const int xJudul = (LEBAR_LAYAR - 41) / 2;
 
     siapkanModeMenu();
@@ -323,36 +431,19 @@ PilihanAkhirGame UI::tampilkanVictory(int skorAkhir) const {
         mvprintw(11, 19, "Status     : %d / %d CLEAR!", JUMLAH_LEVEL, JUMLAH_LEVEL);
         mvprintw(13, 19, "Skor Akhir : %d", skorAkhir);
 
-        if (menuTerpilih == AKHIR_MAIN_LAGI) {
-            attron(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
-            mvprintw(17, 21, ">> MAIN LAGI <<");
-            attroff(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
-
-            attron(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
-            mvprintw(19, 21, "   MENU UTAMA");
-            attroff(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
-        } else {
-            attron(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
-            mvprintw(17, 21, "   MAIN LAGI");
-            attroff(COLOR_PAIR(TEKS_PUTIH) | A_BOLD);
-
-            attron(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
-            mvprintw(19, 21, ">> MENU UTAMA <<");
-            attroff(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
-        }
-
+        attron(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
+        mvprintw(19, 21, ">> MAIN MENU <<");
+        attroff(COLOR_PAIR(TEKS_KUNING) | A_BOLD);
+        
         attron(A_DIM);
-        mvprintw(26, 14, "[W/S / Panah] Pilih   [ENTER] Konfirmasi");
+        mvprintw(26, 11, "[W/S / Panah] Pilih   [ENTER] Konfirmasi");
         attroff(A_DIM);
 
         refresh();
 
         int tombol = getch();
-        if (tombol == KEY_UP || tombol == 'w' || tombol == 'W' ||
-            tombol == KEY_DOWN || tombol == 's' || tombol == 'S') {
-            menuTerpilih = 1 - menuTerpilih;
-        } else if (tombol == KEY_ENTER) {
-            return static_cast<PilihanAkhirGame>(menuTerpilih);
+        if (tombol == KEY_ENTER || tombol == '\n' || tombol == '\r') {
+            return static_cast<PilihanAkhirGame>(2);
         }
     }
 }
