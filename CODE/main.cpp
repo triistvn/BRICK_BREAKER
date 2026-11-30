@@ -1,4 +1,4 @@
-#include <ncurse/curse.h>
+#include <ncurses/curses.h>
 #include <cstdlib>
 #include <ctime>
 #include "head/UI.h"
