@@ -1,35 +1,27 @@
 #ifndef UI_H
 #define UI_H
 
-// Ukuran layar
+// konstanta Ukuran Layar Game
 const int LEBAR_LAYAR   = 60;
 const int TINGGI_LAYAR  = 30;
 
-// Level & map brick
-const int JUMLAH_LEVEL  = 3;     // harus sama dengan jumlah blok level di level.h
-const int BARIS_MAP     = 7;
-const int KOLOM_MAP     = 14;
-const int LEBAR_BRICK   = 4;     // "[==]" = 4 karakter
-const int MAP_START_X   = 2;
-const int MAP_START_Y   = 6;
-
-// Paddle
-const int PADDLE_Y      = 25;
-const int LEBAR_PADDLE  = 9;
-
-// Batas area main bola (di dalam bingkai, di bawah garis pemisah HUD)
-const int BATAS_ATAS_Y  = 5;
-const int BATAS_BAWAH_Y = 28;
-const int BATAS_KIRI_X  = 1;
-const int BATAS_KANAN_X = LEBAR_LAYAR - 2;
-
-// Aturan permainan
-const int NYAWA_AWAL         = 5;
+// konstanta Brick
+const int JUMLAH_LEVEL  = 2;    
+const int BARIS_BRICK   = 7;
+const int KOLOM_BRICK   = 14;
+const int LEBAR_BRICK   = 4;     
+const int SUSUNAN_MULAI_X   = 2;
+const int SUSUNAN_MULAI_Y   = 6;
+const int JUMLAH_WARNA_BRICK = 6; 
 const int POIN_PER_BRICK     = 10;
-const int JUMLAH_WARNA_BRICK = 6;    
-const int WAKTU_FRAME_MS     = 50;   
 
-
+// Konstanta Batas Arena Permainan (Agar Bola Tidak Keluar Arena)
+const int BATAS_ATAS_ARENA  = 5;
+const int BATAS_BAWAH_ARENA = 28;
+const int BATAS_KIRI_ARENA  = 1;
+const int BATAS_KANAN_ARENA = LEBAR_LAYAR - 2;
+ 
+// Warna untuk ncurses (COLOR_PAIR)
 enum WarnaPair {
     BRICK_MERAH = 1,
     BRICK_KUNING,
@@ -47,15 +39,31 @@ enum WarnaPair {
     TEKS_PUTIH
 };
 
+// Pilihan Menu
 enum PilihanMenuUtama {
-    MENU_NEW_GAME = 0,
-    MENU_GUIDEBOOK,
-    MENU_EXIT
+    NEW_GAME = 1,
+    GUIDEBOOK,
+    EXIT
 };
 
+// Pilihan Untuk UI Game Over / Victory
 enum PilihanAkhirGame {
-    AKHIR_MAIN_LAGI = 0,
-    AKHIR_MENU_UTAMA
+    TRY_AGAIN = 1,
+    AKHIR_MAIN_MENU,
+};
+
+// Pilihan Untuk UI Difficulty
+enum PilihanDifficulty {
+    EASY = 1,
+    NORMAL,
+    HARD
+};
+
+// Pilihan Untuk UI Transisi Level
+enum PilihanTransisiLevel {
+    NEXT_LEVEL = 1,
+    RESTART_LEVEL,
+    MAIN_MENU
 };
 
 class UI {
@@ -71,22 +79,22 @@ public:
     void siapkanModeMenu() const;
     void siapkanModeGame() const;
 
-    void tampilkanArena(int skor, int nyawa, int level, int totalLevel,
-                     const int peta[BARIS_MAP][KOLOM_MAP]) const;
-
+    void tampilkanArenaPermainan(int skor, int nyawa, int level, int totalLevel,
+                     const int susunanBrick[BARIS_BRICK][KOLOM_BRICK]) const;
+    
     void tampilkanBingkai(int kiriX, int atasY, int lebarBingkai, int tinggiBingkai) const;
 
     PilihanMenuUtama tampilkanMenuUtama() const;
     void             tampilkanGuidebook() const;
     PilihanAkhirGame tampilkanGameOver(int skorAkhir, int levelTercapai) const;
     PilihanAkhirGame tampilkanVictory(int skorAkhir) const;
-
-    // TODO nanti: tampilkanMenuDifficulty, tampilkanPauseMenu, tampilkanLayarNaikLevel
+    PilihanDifficulty tampilkanMenuDifficulty() const;
+    PilihanTransisiLevel tampilkanLayarTransisiLevel() const;
 
 private:
     void tampilkanGarisPemisah(int barisY) const;
     void tampilkanHUD(int skor, int nyawa, int level, int totalLevel) const;
-    void tampilkanMap(const int peta[BARIS_MAP][KOLOM_MAP]) const;
+    void tampilkanSusunanBrick(const int susunanBrick[BARIS_BRICK][KOLOM_BRICK]) const;
 };
 
 #endif
